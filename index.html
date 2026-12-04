@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team Fac-Co</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Team Fac-Co">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#025CA8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+body{margin:0;font-family:-apple-system,system-ui,'Segoe UI',Arial,sans-serif;background:#F5F8FC;color:#10213A;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+.w{padding:28px 22px;max-width:420px}
+img{width:120px;height:120px;border-radius:28px;box-shadow:0 6px 24px rgba(2,92,168,.15);background:#fff}
+h1{font-size:26px;margin:18px 0 6px}
+a.b{display:block;margin:22px 0 18px;background:#025CA8;color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:16px;border-radius:14px}
+.n{font-size:14.5px;color:#51627A;line-height:1.55;text-align:left;background:#fff;border:1px solid #DCE5F0;border-radius:14px;padding:14px 16px}
+.n b{color:#10213A}
+</style>
+</head>
+<body>
+<div class="w">
+<img src="icon-512.png" alt="Team Fac-Co">
+<h1>Team Fac-Co</h1>
+<a class="b" id="go" href="#">Открыть приложение</a>
+<div class="n" id="tip">
+<b>Установить на телефон:</b><br>
+iPhone — откройте эту страницу в <b>Safari</b> → «Поделиться» → <b>«На экран Домой»</b>.<br>
+Android — <b>Chrome</b> → ⋮ → <b>«Добавить на главный экран»</b>.<br>
+Компьютер — Chrome → ⋮ → «Трансляция, сохранение и отправка» → «Создать ярлык…» → «Открыть в отдельном окне».
+</div>
+</div>
+<script>
+var APP = 'https://script.google.com/macros/s/AKfycbz53LsUi0WcADf-oZIEPF_vtCoSRvvCj4e38QKaKboOrZAlgURnRzXbmejFJTZur-uQ7Q/exec';
+document.getElementById('go').href = APP;
+var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || /[?&]app=1/.test(location.search);
+if (standalone) { document.getElementById('tip').style.display = 'none'; location.replace(APP); }
+</script>
+</body>
+</html>
