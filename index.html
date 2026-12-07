@@ -2,13 +2,16 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Team Fac-Co</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Team Fac-Co">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B3B73">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<script>(function(){var a=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||/[?&]app=1/.test(location.search);if(a)document.documentElement.className='appmode';})();</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -39,9 +42,15 @@ h1{font-size:26px;margin:14px 0 2px}
 .help summary{cursor:pointer;font-weight:700;color:#025CA8;padding:6px 0}
 .help li{margin:6px 0;line-height:1.45}
 .hide{display:none}
-.app{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0);border:0;width:100%;height:calc(100% - env(safe-area-inset-top,0px));background:#fff}
-.ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#F5F8FC;color:#51627A;font-size:15px;transition:opacity .3s}
-.ld img{width:84px;height:84px;border-radius:20px;background:#fff;box-shadow:0 6px 24px rgba(2,92,168,.15)}
+html.appmode,html.appmode body{background:#04213F;height:100%;overflow:hidden;overscroll-behavior:none}html.appmode #land{display:none}
+.app{position:fixed;inset:0;border:0;width:100%;height:100%;background:#04213F;opacity:0;transition:opacity .35s}.app.on{opacity:1}
+.sap{position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none}
+.ld{position:fixed;inset:0;z-index:5;background:#04213F;color:#B5D4F4;font-size:15px;transition:opacity .45s}.ld canvas{position:absolute;inset:0;width:100%;height:100%}
+.ld .c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.ld img{width:92px;height:92px;border-radius:22px;background:#fff;box-shadow:0 10px 34px rgba(0,0,0,.3);animation:br 2.6s ease-in-out infinite}
+.ld b{color:#fff;font-size:22px;font-weight:700;letter-spacing:.3px}
+.ld .bar{width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}.ld .bar i{display:block;width:40%;height:100%;border-radius:4px;background:#85B7EB;animation:ldb 1.2s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}@keyframes ldb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 </style>
 </head>
 <body>
@@ -115,15 +124,43 @@ h1{font-size:26px;margin:14px 0 2px}
   </details>
 </div>
 <script>
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 var APP = 'https://script.google.com/macros/s/AKfycbz53LsUi0WcADf-oZIEPF_vtCoSRvvCj4e38QKaKboOrZAlgURnRzXbmejFJTZur-uQ7Q/exec';
 var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || /[?&]app=1/.test(location.search);
 if (standalone) {
-  // приложение открывается внутри этой страницы — так нет полосы Google «Это приложение создано пользователем…»
-  document.getElementById('land').style.display = 'none';
-  var ld = document.createElement('div'); ld.className = 'ld'; ld.innerHTML = '<img src="icon-192.png" alt=""><div>Открываю Team Fac-Co…</div>'; document.body.appendChild(ld);
+  document.documentElement.className = 'appmode';
+  var ld = document.createElement('div'); ld.className = 'ld'; ld.innerHTML = '<canvas></canvas><div class="c"><img src="icon-192.png" alt=""><b>Team Fac-Co</b><div class="bar"><i></i></div></div>'; document.body.appendChild(ld);
+  (function waves() {
+    var cv = ld.querySelector('canvas'), cx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var WV = [{ c: 'rgba(55,138,221,.30)', a: .05, f: 1.6, s: .00025, y: .80 }, { c: 'rgba(133,183,235,.18)', a: .04, f: 2.3, s: -.0003, y: .86 }, { c: 'rgba(24,95,165,.45)', a: .05, f: 1.1, s: .00018, y: .91 }];
+    function fr(t) { if (!ld.parentNode) return; var W = innerWidth * dpr, H = innerHeight * dpr; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } cx.clearRect(0, 0, W, H);
+      WV.forEach(function (w) { cx.beginPath(); cx.moveTo(0, H); for (var x = 0; x <= W; x += 8) { var k = x / W; cx.lineTo(x, H * (w.y + w.a * Math.sin(k * Math.PI * w.f + t * w.s * 6))); } cx.lineTo(W, H); cx.closePath(); cx.fillStyle = w.c; cx.fill(); });
+      requestAnimationFrame(fr); }
+    requestAnimationFrame(fr);
+  })();
+  var sap = document.createElement('div'); sap.className = 'sap'; document.body.appendChild(sap);
+  function insets() { var c = getComputedStyle(sap); return { top: parseFloat(c.paddingTop) || 0, right: parseFloat(c.paddingRight) || 0, bottom: parseFloat(c.paddingBottom) || 0, left: parseFloat(c.paddingLeft) || 0 }; }
+  var KEY = 'tfc_store';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function okOrigin(o) { return /^https:\/\/[a-z0-9-]+(-script)?\.googleusercontent\.com$/.test(o) || /^https:\/\/script\.googleusercontent\.com$/.test(o); }
+  var child = null, childOrigin = '';
+  window.addEventListener('message', function (e) {
+    if (!okOrigin(e.origin) || !e.data || e.data.tfc !== 1) return;
+    child = e.source; childOrigin = e.origin;
+    if (e.data.hello) {
+      e.source.postMessage({ tfc: 2, store: load(), sa: insets() }, e.origin);
+      f.classList.add('on'); setTimeout(function () { ld.style.opacity = '0'; setTimeout(function () { if (ld.parentNode) ld.remove(); }, 500); }, 250);
+    }
+    if (typeof e.data.set === 'string' && /^pp_[a-z_A-Z]+$/.test(e.data.set)) {
+      var st = load(); if (e.data.v == null) delete st[e.data.set]; else st[e.data.set] = String(e.data.v).slice(0, 20000);
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (err) {}
+    }
+  });
+  function sendSA() { if (child) try { child.postMessage({ tfc: 2, sa: insets() }, childOrigin); } catch (e) {} }
+  window.addEventListener('resize', function () { setTimeout(sendSA, 100); }); window.addEventListener('orientationchange', function () { setTimeout(sendSA, 300); });
   var f = document.createElement('iframe'); f.className = 'app'; f.src = APP; f.title = 'Team Fac-Co';
   f.setAttribute('allow', 'clipboard-read; clipboard-write; camera; microphone; fullscreen; geolocation');
-  f.onload = function () { ld.style.opacity = '0'; setTimeout(function () { ld.remove(); }, 350); };
+  f.onload = function () { setTimeout(function () { if (ld.parentNode) { f.classList.add('on'); ld.style.opacity = '0'; setTimeout(function () { if (ld.parentNode) ld.remove(); }, 500); } }, 8000); };
   document.body.appendChild(f);
 } else {
   var ua = navigator.userAgent || '';
