@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Team Fac-Co">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0B3B73">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -169,14 +169,6 @@ if (standalone) {
     setTimeout(sendSA, 50);
   }
   fit(); window.addEventListener('resize', function () { setTimeout(fit, 60); }); window.addEventListener('orientationchange', function () { setTimeout(fit, 350); });
-  setTimeout(function () {
-  (function diag() {
-    var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:6px;top:50%;z-index:99;font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre';
-    var r = function () { var c = getComputedStyle(sap); var fr = f.getBoundingClientRect(); d.textContent = 'iH ' + innerHeight + ' iW ' + innerWidth + '\ncH ' + document.documentElement.clientHeight + ' sH ' + screen.height + '\nvv ' + (window.visualViewport ? Math.round(visualViewport.height) : '-') + ' sa ' + c.paddingTop + '/' + c.paddingBottom + '\nfr ' + Math.round(fr.top) + '..' + Math.round(fr.bottom) + ' st ' + (navigator.standalone ? 1 : 0); };
-    if (!(navigator.standalone && Math.round(f.getBoundingClientRect().bottom) < Math.max(screen.width, screen.height) - 2 && innerWidth < innerHeight)) return;
-    document.body.appendChild(d); r(); var n = 0; var t = setInterval(function () { r(); if (++n > 12) { clearInterval(t); d.remove(); } }, 500);
-  })();
-  }, 400);
 } else {
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
