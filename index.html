@@ -156,11 +156,39 @@ if (standalone) {
       try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (err) {}
     }
     if (e.data.reload) { f.src = APP + (APP.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now(); }
+    if (e.data.share && e.data.share.blob) { var sd = e.data.share; shareFile(sd, e.source, e.origin); }
+    if (typeof e.data.open === 'string' && /^(whatsapp:\/\/send|mailto:)/.test(e.data.open)) { try { location.href = e.data.open; } catch (err) {} }
   });
+  // v2.14: окно «Поделиться» (WhatsApp, Telegram, почта) — из окна Google браузер его не открывает, поэтому открываем здесь
+  var shb = null;
+  function shareFile(sd, src, org) {
+    var reply = function (r) { try { src.postMessage({ tfc: 2, shareRes: r, id: sd.id }, org); } catch (err) {} };
+    var file; try { file = new File([sd.blob], String(sd.name || 'файл').slice(0, 150), { type: sd.type || sd.blob.type }); } catch (err) { return reply('unsupported'); }
+    if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return reply('unsupported');
+    var go = function (fromBtn) {
+      navigator.share({ files: [file], title: file.name }).then(function () { hideBtn(); reply('shared'); }).catch(function (err) {
+        if (err && err.name === 'AbortError') { hideBtn(); return reply('cancel'); }
+        if (!fromBtn && err && err.name === 'NotAllowedError') { showBtn(file.name, function () { go(true); }); return reply('tap'); }
+        hideBtn(); reply('unsupported');
+      });
+    };
+    go(false);
+  }
+  function hideBtn() { if (shb) { shb.remove(); shb = null; } }
+  function showBtn(name, onGo) {
+    hideBtn(); shb = document.createElement('div');
+    shb.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2147483647;display:flex;gap:8px;align-items:center;background:#fff;border-radius:18px;padding:8px;box-shadow:0 10px 34px rgba(16,33,58,.28);font-family:Montserrat,Arial,sans-serif;max-width:calc(100vw - 24px)';
+    var b = document.createElement('button'); b.textContent = '📤 Файл готов — отправить'; b.title = name;
+    b.style.cssText = 'border:0;border-radius:12px;background:#025CA8;color:#fff;font:700 16px Montserrat,Arial,sans-serif;padding:14px 20px;cursor:pointer;white-space:nowrap';
+    var x = document.createElement('button'); x.textContent = '✕'; x.setAttribute('aria-label', 'Закрыть');
+    x.style.cssText = 'border:0;background:#EEF4FB;color:#10213A;border-radius:10px;width:40px;height:44px;font-size:16px;cursor:pointer';
+    b.onclick = function () { onGo(); }; x.onclick = hideBtn; shb.appendChild(b); shb.appendChild(x); document.body.appendChild(shb);
+    setTimeout(hideBtn, 120000);
+  }
   function sendSA() { if (child) try { child.postMessage({ tfc: 2, sa: insets() }, childOrigin); } catch (e) {} }
   window.addEventListener('resize', function () { setTimeout(sendSA, 100); }); window.addEventListener('orientationchange', function () { setTimeout(sendSA, 300); });
   var f = document.createElement('iframe'); f.className = 'app'; f.src = APP; f.title = 'Team Fac-Co';
-  f.setAttribute('allow', 'clipboard-read; clipboard-write; camera; microphone; fullscreen; geolocation');
+  f.setAttribute('allow', 'clipboard-read; clipboard-write; camera; microphone; fullscreen; geolocation; web-share');
   f.onload = function () { setTimeout(function () { if (ld.parentNode) { f.classList.add('on'); ld.style.opacity = '0'; setTimeout(function () { if (ld.parentNode) ld.remove(); }, 500); } }, 8000); };
   document.body.appendChild(f);
   function fit() {
